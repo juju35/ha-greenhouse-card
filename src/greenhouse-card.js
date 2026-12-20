@@ -93,16 +93,21 @@ class GreenhouseCard extends RcCard {
       // Home Assistant's time format: 12 or 24 hours, else the language's (24 hours where it has no say).
       const tf = this._hass.locale?.time_format;
       const cycle = tf === "12" ? { hour12: true } : tf === "language" ? {} : { hourCycle: "h23" };
-      return ghIntl(Intl.DateTimeFormat, this._lang(), { hour: "2-digit", minute: "2-digit", ...cycle }).format(new Date(t));
+      return ghIntl(Intl.DateTimeFormat, this._lang(), { hour: "2-digit", minute: "2-digit", ...cycle, timeZone: rcZone(this._hass) }).format(new Date(t));
     } catch {
       return new Date(t).toTimeString().slice(0, 5);
     }
   }
 
-  // A reading with its unit: °C with a decimal, % whole, light in klx from 1000 lx.
+  // A temperature (kept in °C inside the card) in the sensor's unit: °C, or °F for a °F sensor.
+  _deg(v) {
+    return this._fahr ? `${this._fmt((v * 9) / 5 + 32, 1)} °F` : `${this._fmt(v, 1)} °C`;
+  }
+
+  // A reading with its unit: the temperature in the sensor's unit with a decimal, % whole, light in klx from 1000 lx.
   _value(m, v) {
     if (v == null) return "—";
-    if (m === "temperature") return `${this._fmt(v, 1)} °C`;
+    if (m === "temperature") return this._deg(v);
     if (m === "illuminance") return v >= 1000 ? `${this._fmt(v / 1000, 1)} klx` : `${this._fmt(v, 0)} lx`;
     return `${this._fmt(v, 0)} %`;
   }
@@ -111,7 +116,8 @@ class GreenhouseCard extends RcCard {
   _range(m) {
     const c = this._config;
     const own = c.ranges?.[m];
-    if (Array.isArray(own) && own.length === 2 && own.every((x) => Number.isFinite(Number(x)))) return own.map(Number);
+    // A temperature range in YAML is in the sensor's unit (°F for a °F sensor), kept in °C inside the card.
+    if (Array.isArray(own) && own.length === 2 && own.every((x) => Number.isFinite(Number(x)))) return own.map((x) => (m === "temperature" && this._fahr ? ((Number(x) - 32) * 5) / 9 : Number(x)));
     return (GH_PROFILES[c.profile] || GH_PROFILES.vegetables)[m];
   }
 
@@ -143,8 +149,11 @@ class GreenhouseCard extends RcCard {
     hour.setMinutes(0, 0, 0);
     // Fetched at first, every GH_REFRESH, and for a new hour or a new sensor.
     if (roles.temperature && h.callWS && !this._busy && (!ws || ws.id !== roles.temperature || ws.hour !== hour.getTime())) this._fetch();
+    // A °F sensor: its readings and history in °C for the ranges (which are in °C), shown again in °F.
+    this._fahr = ghFahrenheit(h.states[roles.temperature]);
     const measures = GH_MEASURES.filter((m) => roles[m]).map((m) => {
-      const v = ghNum(h.states[roles[m]]);
+      const raw = ghNum(h.states[roles[m]]);
+      const v = m === "temperature" && this._fahr && raw != null ? ((raw - 32) * 5) / 9 : raw;
       const range = this._range(m);
       return { m, id: roles[m], v, range, level: ghLevel(m, v, range) };
     });
@@ -171,7 +180,7 @@ class GreenhouseCard extends RcCard {
       watering,
       next: this._next(roles.next_watering),
       dry: !!(soil && soil.v != null && soil.v < soil.range[0]),
-      rows: ws && ws.id === roles.temperature ? ws.rows : [],
+      rows: ws && ws.id === roles.temperature ? (this._fahr ? ws.rows.map((r) => ({ ...r, mean: ((r.mean - 32) * 5) / 9 })) : ws.rows) : [],
       now,
     };
   }
@@ -259,7 +268,7 @@ class GreenhouseCard extends RcCard {
     const [min, max] = [Math.min(...vals), Math.max(...vals)];
     const [w, hgt] = [300, 56];
     const pts = vals.map((v, i) => `${((i / (vals.length - 1)) * w).toFixed(1)},${(hgt - 4 - ((v - min) / (max - min || 1)) * (hgt - 12)).toFixed(1)}`).join(" ");
-    return `<div class="box hs"><div class="rh"><span>${rcEsc(this._t("temp_24h"))}</span><span>${rcEsc(`${this._fmt(min, 1)} – ${this._fmt(max, 1)} °C`)}</span></div>
+    return `<div class="box hs"><div class="rh"><span>${rcEsc(this._t("temp_24h"))}</span><span>${rcEsc(`${this._deg(min).replace(/ °[CF]$/, "")} – ${this._deg(max)}`)}</span></div>
       <svg class="crv" viewBox="0 0 ${w} ${hgt}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${hgt} ${pts} ${w},${hgt}"/><polyline points="${pts}"/></svg>
       <div class="ax"><span>${rcEsc(this._time(m.rows[0].start))}</span><span>${rcEsc(this._t("now"))}</span></div></div>`;
   }
@@ -268,7 +277,7 @@ class GreenhouseCard extends RcCard {
   _actions(m) {
     const out = [];
     if (m.watering) {
-      const label = m.watering.on ? this._t("watering") : this._config.watering_duration ? this._t("water_for", { n: this._fmt(Number(this._config.watering_duration), 0) }) : this._t("water_now");
+      const label = this._t(m.watering.on ? "watering" : "water_now");
       out.push(`<button class="act${m.watering.on ? " on w" : ""}" data-k="water"><ha-icon icon="mdi:watering-can"></ha-icon><span>${rcEsc(label)}</span></button>`);
     }
     if (m.vent) {
@@ -442,7 +451,6 @@ const ghSchema = (booleans) => (lang) => [
   { name: "illuminance", selector: { entity: { domain: "sensor", device_class: "illuminance" } } },
   { name: "vent", selector: { entity: { domain: ["cover", "fan", "switch", "valve"] } } },
   { name: "watering", selector: { entity: { domain: ["switch", "valve", "script"] } } },
-  { name: "watering_duration", selector: { number: { min: 1, max: 240, step: 1, mode: "box", unit_of_measurement: "min" } } },
   { name: "next_watering", selector: { entity: { domain: ["sensor", "input_datetime"] } } },
   ...rcBooleans(...booleans),
   {
@@ -452,7 +460,7 @@ const ghSchema = (booleans) => (lang) => [
   ...rcAdvanced(GH_I18N, lang, "language"),
 ];
 
-const GH_HELPERS = ["area", "title", "profile", "vent", "watering", "watering_duration", "next_watering", "zoom", "language"];
+const GH_HELPERS = ["area", "title", "profile", "vent", "watering", "next_watering", "zoom", "language"];
 
 const GreenhouseCardEditor = rcEditor({
   card: GreenhouseCard,

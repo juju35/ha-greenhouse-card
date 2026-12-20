@@ -57,6 +57,9 @@ export const ghIntl = (Kind, lang, opts) => {
 };
 
 // Where a reading stands against its range: ok, a little out (warn) or far out (high / low).
+// A temperature sensor in °F (its unit of measurement).
+export const ghFahrenheit = (st) => /°?\s*F$/i.test(String(st?.attributes?.unit_of_measurement ?? "").trim());
+
 export const ghLevel = (m, v, [a, b]) => {
   if (v == null) return "na";
   if (v >= a && v <= b) return "ok";
@@ -169,4 +172,3 @@ export const ghPlacePill = (head, row, ground) => {
     head.setAttribute("data-dot", "");
   }
 };
-

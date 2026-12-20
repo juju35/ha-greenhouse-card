@@ -112,10 +112,22 @@ test("the buttons call the services of the vent's and the watering's domains", a
     ["valve", "open_valve", { entity_id: "valve.gh_watering" }],
   ]);
   hass.states["script.water_greenhouse"] = { entity_id: "script.water_greenhouse", state: "off", attributes: {} };
-  const s = await make("greenhouse-card", { ...AREA, watering: "script.water_greenhouse", watering_duration: 12 }, hass);
-  assert.match(s.shadowRoot.innerHTML, /Water now · 12 min/);
+  const s = await make("greenhouse-card", { ...AREA, watering: "script.water_greenhouse" }, hass);
+  assert.match(s.shadowRoot.innerHTML, /Water now/);
+  assert.doesNotMatch(s.shadowRoot.innerHTML, /min</);
   s._act("water");
   assert.deepEqual(json(hass.calls.at(-1)), ["script", "turn_on", { entity_id: "script.water_greenhouse" }]);
+});
+
+test("a °F sensor is shown in °F and judged against the ranges in °C", async () => {
+  const hass = makeHass({ now: NOW });
+  const id = Object.keys(hass.states).find((k) => hass.states[k].attributes?.device_class === "temperature");
+  hass.states[id] = { ...hass.states[id], state: "75.2", attributes: { ...hass.states[id].attributes, unit_of_measurement: "°F" } };
+  const card = await make("greenhouse-card", AREA, hass);
+  assert.match(card.shadowRoot.innerHTML, /75\.2 °F/);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /°C/);
+  // 75.2 °F is 24 °C: inside the vegetables' range, not "too hot".
+  assert.equal(card._collect().state, "good");
 });
 
 test("the roof vent opens with the cover's position in the scene", () => {
@@ -236,7 +248,7 @@ test("the editor writes only what differs from the defaults", () => {
   ed.hass = makeHass({ now: NOW });
   const form = ed.children[0];
   const names = form.schema.flatMap((s) => (s.schema ? s.schema.map((x) => x.name) : [s.name]));
-  for (const n of ["area", "profile", "temperature", "humidity", "soil_moisture", "illuminance", "vent", "watering", "watering_duration", "next_watering", "show_history", "language"]) assert.ok(names.includes(n), n);
+  for (const n of ["area", "profile", "temperature", "humidity", "soil_moisture", "illuminance", "vent", "watering", "next_watering", "show_history", "language"]) assert.ok(names.includes(n), n);
   let out;
   ed.dispatchEvent = (e) => (out = e.detail.config);
   form.listeners["value-changed"]({ detail: { value: { type: "custom:greenhouse-card", profile: "vegetables", show_history: true, area: "greenhouse" } } });

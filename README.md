@@ -39,7 +39,7 @@ An illustrated Lovelace card for a **greenhouse**: temperature, humidity, soil m
 - **Status**: good, warm (over the ideal temperature), too hot (5 °C over it), cold (under it), dry soil (under the ideal moisture) — the badge's icon and colour and the pill follow it
 - **Last 24 hours** of temperature: the hourly means of the recorder, the line and the area under it, with the day's low and high
 - **Roof vent**: its state and position in the subtitle (*Vents 30 % open*), drawn opened to that position in the header; the **Vent** button opens or closes it (a cover, a valve, a fan or a switch)
-- **Watering**: **Water now** starts it (a switch, a valve or a script), *Watering…* stops it; the duration on the button (`watering_duration`) and the **next watering** (a timestamp sensor or a date and time helper)
+- **Watering**: **Water now** starts it (a switch, a valve or a script), *Watering…* stops it; the **next watering** (a timestamp sensor or a date and time helper)
 - **Found by itself**: give the greenhouse's `area` and its sensors are found by their device class, the vent and the watering by their name; or name each entity
 - **Illustrated header**: a gable greenhouse in aluminium and glass, benches, pots and tomato plants that droop and yellow when the soil is dry, a thermometer and a water butt; drops fall from the pipe while watering; the dark theme turns it to night
 - **Mini card**: the header alone with the readings as chips; its zoom button opens the full card in place
@@ -112,12 +112,11 @@ soil_moisture: sensor.mi_flora_moisture
 illuminance: sensor.mi_flora_illuminance
 vent: cover.greenhouse_roof_vent
 watering: script.water_the_greenhouse
-watering_duration: 12
 next_watering: sensor.greenhouse_next_watering
 ```
 
 ```yaml
-# Your own ideal ranges (°C, %, %, lx), over the profile's
+# Your own ideal ranges (temperature in the sensor's unit, %, %, lx), over the profile's
 type: custom:greenhouse-card
 area: greenhouse
 ranges:
@@ -139,14 +138,13 @@ area: greenhouse
 | `show_subtitle` | boolean | `true` | Both: the vent's state under the title |
 | `navigation_path` | string | | Both: a tap on the header opens this dashboard path |
 | `profile` | string | `vegetables` | Both: `vegetables`, `seedlings`, `tropical` or `succulents`, the ideal ranges |
-| `ranges` | object | | YAML only. Your own ranges, over the profile's: `temperature`, `humidity`, `soil_moisture`, `illuminance`, each `[min, max]` |
+| `ranges` | object | | YAML only. Your own ranges, over the profile's: `temperature`, `humidity`, `soil_moisture`, `illuminance`, each `[min, max]` (the temperature in the sensor's unit, °C or °F) |
 | `temperature` | string | found in `area` | Both: the temperature sensor |
 | `humidity` | string | found in `area` | Both: the humidity sensor |
 | `soil_moisture` | string | found in `area` | Both: the soil moisture sensor |
 | `illuminance` | string | found in `area` | Both: the light sensor (lx) |
 | `vent` | string | found in `area` | Both: the roof vent — a cover (its position shown), a valve, a fan or a switch |
 | `watering` | string | found in `area` | Both: the watering — a switch, a valve or a script, started by Water now |
-| `watering_duration` | number | | Both: minutes, shown on the Water now button |
 | `next_watering` | string | | Both: a timestamp sensor or a date and time helper |
 | `show_history` | boolean | `true` | Both: the last 24 hours of temperature |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |

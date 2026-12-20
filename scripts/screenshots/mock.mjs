@@ -58,7 +58,7 @@ export const setup = (s) => {
       },
       __ws: { stats: { "sensor.gh_temperature": rows } },
     },
-    config: { area: "greenhouse", next_watering: "sensor.gh_next_watering", watering_duration: 12, ...s.config },
+    config: { area: "greenhouse", next_watering: "sensor.gh_next_watering", ...s.config },
     open: s.open,
   };
 };
