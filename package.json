@@ -1,0 +1,27 @@
+{
+  "name": "ha-greenhouse-card",
+  "version": "1.0.0",
+  "description": "Illustrated Lovelace card for Home Assistant greenhouses: temperature, humidity, ventilation, watering and growing conditions.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juju35/ha-greenhouse-card.git"
+  },
+  "bugs": {
+    "url": "https://github.com/juju35/ha-greenhouse-card/issues"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs && node --check dist/ha-greenhouse-card.js",
+    "test": "node --test test/*.test.mjs",
+    "screenshots": "npm run build && node scripts/screenshots/greenhouse.mjs && node scripts/screenshots/animations.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@mdi/js": "^7.4.47",
+    "acorn": "^8.19.0",
+    "css-tree": "^3.2.1",
+    "playwright": "^1.64.1"
+  }
+}
