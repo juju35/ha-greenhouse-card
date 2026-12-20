@@ -1,0 +1,7 @@
+{
+  "name": "Greenhouse Card",
+  "render_readme": true,
+  "content_in_root": false,
+  "filename": "ha-greenhouse-card.js",
+  "homeassistant": "2024.8.0"
+}

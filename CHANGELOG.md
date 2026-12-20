@@ -1,0 +1,9 @@
+# Changelog
+
+## 1.0.0 - 2026-12-20
+
+### Features
+- **Greenhouse card** (`custom:greenhouse-card`): temperature, humidity, soil moisture and light, each on a track with the **ideal range** of your crops in green and the reading as a marker (green in range, amber a little out, red far too hot, cyan far too cold); **crop profiles** (vegetables, seedlings, tropical plants, cacti and succulents) and your own `ranges` in YAML; the **last 24 hours** of temperature from the recorder; the **roof vent** (its position in the subtitle and in the header) and **watering** (Water now, Watering… to stop it, the next watering) with their buttons; the status — good, warm, too hot, cold, dry soil — on the badge and the pill.
+- **Illustrated header**: a gable greenhouse in aluminium and glass whose roof vent opens to its position, tomato plants that droop when the soil is dry, drops while watering, day and night with the Home Assistant theme.
+- **Greenhouse mini card** (`custom:greenhouse-mini-card`): the header alone with the temperature, humidity and soil moisture as chips, and a zoom to the full card.
+- Entities found by themselves in the greenhouse's `area`, visual editor for both cards, light and dark themes, 22 languages.
