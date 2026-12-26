@@ -492,8 +492,7 @@ class GreenhouseMiniCard extends rcMini(GreenhouseCard, "greenhouse-mini-card", 
     const c = this._config;
     // `illustration: false`: the plain mini card, like the full card's plain header.
     if (c.illustration !== false)
-      this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-      <ha-card class="lvl-${m.state} bn${this._dark() ? " dk" : ""}">${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", m.none ? "" : status)}</ha-card>`;
+      this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", m.none ? "" : status));
     else this._paintMini({ level: m.state, icon: GH_ICONS[m.state], status: m.none ? "" : status, chips, cls: this._dark() ? " dk" : "", bindChips: false, title: m.name });
     const root = this.shadowRoot;
     if (c.illustration !== false && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
