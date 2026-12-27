@@ -338,8 +338,8 @@ class GreenhouseCard extends RcCard {
   }
 
   _bindAfter(root) {
-    for (const b of root.querySelectorAll("[data-id]") || []) b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
-    for (const b of root.querySelectorAll(".act[data-k]") || []) b.addEventListener("click", () => this._act(b.dataset.k));
+    for (const b of root.querySelectorAll("[data-id]") || []) rcOn(b, "click", () => rcMoreInfo(this, b.dataset.id));
+    for (const b of root.querySelectorAll(".act[data-k]") || []) rcOn(b, "click", () => this._act(b.dataset.k));
   }
 
   static styles = `
@@ -506,7 +506,7 @@ class GreenhouseMiniCard extends rcMini(GreenhouseCard, "greenhouse-mini-card", 
     if (!drawn) return;
     const root = this.shadowRoot;
     if (c.illustration !== false && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
-    for (const el of root.querySelectorAll(".r[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+    for (const el of root.querySelectorAll(".r[data-id]")) rcOn(el, "click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }
 }
