@@ -225,8 +225,19 @@ class GreenhouseCard extends RcCard {
       </div>`;
   }
 
-  // The status pill's place, on the banner and on the classic header (see ghPlacePill).
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
   _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
+  // The status pill's place, on the banner and on the classic header (see ghPlacePill).
+  _measurePill() {
     for (const row of this.shadowRoot?.querySelectorAll?.(".trow") || []) {
       const banner = row.closest(".banner");
       ghPlacePill(banner || row.closest(".head"), row, banner?.querySelector(".ground"));
@@ -327,8 +338,8 @@ class GreenhouseCard extends RcCard {
   }
 
   _bindAfter(root) {
-    for (const b of root.querySelectorAll("[data-id]") || []) b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
-    for (const b of root.querySelectorAll(".act[data-k]") || []) b.addEventListener("click", () => this._act(b.dataset.k));
+    for (const b of root.querySelectorAll("[data-id]") || []) rcOn(b, "click", () => rcMoreInfo(this, b.dataset.id));
+    for (const b of root.querySelectorAll(".act[data-k]") || []) rcOn(b, "click", () => this._act(b.dataset.k));
   }
 
   static styles = `
@@ -495,7 +506,7 @@ class GreenhouseMiniCard extends rcMini(GreenhouseCard, "greenhouse-mini-card", 
     if (!drawn) return;
     const root = this.shadowRoot;
     if (c.illustration !== false && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
-    for (const el of root.querySelectorAll(".r[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+    for (const el of root.querySelectorAll(".r[data-id]")) rcOn(el, "click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }
 }

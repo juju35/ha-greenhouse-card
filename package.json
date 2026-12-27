@@ -1,6 +1,6 @@
 {
   "name": "ha-greenhouse-card",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Illustrated Lovelace card for Home Assistant greenhouses: temperature, humidity, ventilation, watering and growing conditions.",
   "repository": {
     "type": "git",
